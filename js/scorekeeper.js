@@ -9,8 +9,8 @@ import {
   colorOf, cellv, totalsMap, ranked, missing, wentOut, allInAt, anyScores, dealerOf, firstOf,
   cTitle, cLong, cCode, cMin, rulesLine, meldsHTML, qrSVG, createScoreSheet, client, APP_VERSION,
   canSpeak, speak, unlockSpeech, speechFor, currentSession, signIn, signOut
-} from './score-common.js?v=0.15.30';
-import { createReveal, revealDuration, HOLD_MS, clock } from './score-reveal.js?v=0.15.30';
+} from './score-common.js?v=0.15.31';
+import { createReveal, revealDuration, HOLD_MS, clock } from './score-reveal.js?v=0.15.31';
 
 const HOST_KEY = 'p27sk.host';     // { code, token } for the table this device hosts
 const PREFS_KEY = 'p27sk.prefs';   // last contracts, rules, card values, notes and player names
@@ -411,7 +411,7 @@ function scoreSheetHTML() {
     return '<tr class="' + (started && t[p.id] === low ? 'lead' : '') + '"><td class="name"><span class="name-in"><span class="pdot" style="--pc:' + colorOf(p) + '"></span><span class="pn">' + esc(p.name) + '</span></span></td>' +
       cells + '<td class="tot">' + t[p.id] + '</td></tr>';
   }).join('');
-  return '<section class="sheet" aria-labelledby="st"><div class="sheet-head"><h2 class="sheet-title" id="st">Score sheet</h2><span class="legend">Low total first &middot; S = set, R = run &middot; 0 = went out</span></div>' +
+  return '<section class="sheet" aria-labelledby="st"><div class="sheet-head"><h2 class="sheet-title" id="st">Score sheet</h2><span class="legend">Low total first &middot; G = group, R = run &middot; 0 = went out</span></div>' +
     '<div class="tbl-wrap"><table class="scores"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></section>';
 }
 
@@ -523,19 +523,20 @@ function setupHTML() {
 
   const C = g.contracts;
   const crow = C.map((c, i) => {
-    const stepper = (field, v) => {
+    // field is the stored key (sets/runs); label is what players read (groups/runs)
+    const stepper = (field, label, v) => {
       const base = 'cs-' + i + '-' + field;
-      return '<span class="stepper"><button type="button" id="' + base + '-m" data-act="cstep" data-arg="' + i + ':' + field + ':-1" aria-label="Fewer ' + field + ' in hand ' + (i + 1) + '"' + (v <= 0 ? ' disabled' : '') + '>&minus;</button>' +
-        '<span>' + v + '</span><button type="button" id="' + base + '-p" data-act="cstep" data-arg="' + i + ':' + field + ':1" aria-label="More ' + field + ' in hand ' + (i + 1) + '"' + (v >= 6 ? ' disabled' : '') + '>+</button></span>';
+      return '<span class="stepper"><button type="button" id="' + base + '-m" data-act="cstep" data-arg="' + i + ':' + field + ':-1" aria-label="Fewer ' + label + ' in hand ' + (i + 1) + '"' + (v <= 0 ? ' disabled' : '') + '>&minus;</button>' +
+        '<span>' + v + '</span><button type="button" id="' + base + '-p" data-act="cstep" data-arg="' + i + ':' + field + ':1" aria-label="More ' + label + ' in hand ' + (i + 1) + '"' + (v >= 6 ? ' disabled' : '') + '>+</button></span>';
     };
     return '<tr><th scope="row"><span class="cn">' + (i + 1) + '</span><span class="ct">' + esc(cTitle(c)) + '</span></th>' +
-      '<td>' + stepper('sets', c.sets) + '</td><td>' + stepper('runs', c.runs) + '</td>' +
+      '<td>' + stepper('sets', 'groups', c.sets) + '</td><td>' + stepper('runs', 'runs', c.runs) + '</td>' +
       '<td><input class="num" type="number" inputmode="numeric" min="1" max="30" id="deal-' + i + '" value="' + c.deal + '" data-field="contract-deal" data-arg="' + i + '" aria-label="Cards dealt in hand ' + (i + 1) + '"></td>' +
       '<td><input class="chk" type="checkbox" id="all-' + i + '"' + (c.all ? ' checked' : '') + ' data-field="contract-all" data-arg="' + i + '" aria-label="Hand ' + (i + 1) + ' must meld every card except the discard"></td></tr>';
   }).join('');
   html += '<section class="panel" aria-labelledby="h-contracts"><div class="panel-head"><h2 class="panel-title" id="h-contracts">Contracts</h2>' +
-    '<p class="hint">Starts from the play27 rules: seven hands, 10 cards for hands 1 to 4 and 12 after that, sets and runs of 3. "Meld all" means every card but the final discard.</p></div>' +
-    '<div class="ctable-wrap"><table class="ctable"><thead><tr><th scope="col" style="text-align:left">Hand</th><th scope="col">Sets</th><th scope="col">Runs</th><th scope="col">Deal</th><th scope="col">Meld all</th></tr></thead><tbody>' + crow + '</tbody></table></div>' +
+    '<p class="hint">Starts from the play27 rules: seven hands, 10 cards for hands 1 to 4 and 12 after that, groups and runs of 3. "Meld all" means every card but the final discard.</p></div>' +
+    '<div class="ctable-wrap"><table class="ctable"><thead><tr><th scope="col" style="text-align:left">Hand</th><th scope="col">Groups</th><th scope="col">Runs</th><th scope="col">Deal</th><th scope="col">Meld all</th></tr></thead><tbody>' + crow + '</tbody></table></div>' +
     '<div class="btn-row"><button type="button" class="btn small" data-act="contract-add">Add a hand</button>' +
     '<button type="button" class="btn small" data-act="contract-remove"' + (C.length <= 1 ? ' disabled' : '') + '>Remove last hand</button></div></section>';
 
@@ -547,7 +548,7 @@ function setupHTML() {
     '<label for="v-face">10, J, Q, K<input class="num" type="number" inputmode="numeric" id="v-face" min="0" max="500" value="' + esc(v.face) + '" data-field="v-face"></label>' +
     '<label for="v-ace">Ace<input class="num" type="number" inputmode="numeric" id="v-ace" min="0" max="500" value="' + esc(v.ace) + '" data-field="v-ace"></label>' +
     '<label for="v-joker">Joker<input class="num" type="number" inputmode="numeric" id="v-joker" min="0" max="500" value="' + esc(v.joker) + '" data-field="v-joker"></label>' +
-    '<label for="r-set">Cards in a set<input class="num" type="number" inputmode="numeric" id="r-set" min="2" max="8" value="' + esc(r.setSize) + '" data-field="r-set"></label>' +
+    '<label for="r-set">Cards in a group<input class="num" type="number" inputmode="numeric" id="r-set" min="2" max="8" value="' + esc(r.setSize) + '" data-field="r-set"></label>' +
     '<label for="r-run">Cards in a run<input class="num" type="number" inputmode="numeric" id="r-run" min="2" max="13" value="' + esc(r.runLen) + '" data-field="r-run"></label>' +
     '<label for="r-buys">Buys per hand<select class="sel" id="r-buys" data-field="r-buys"><option value=""' + (r.buys ? '' : ' selected') + '>Unlimited</option>' +
     [1, 2, 3, 4, 5].map(b => '<option value="' + b + '"' + (r.buys === b ? ' selected' : '') + '>' + b + '</option>').join('') + '</select></label>' +

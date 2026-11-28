@@ -6,7 +6,7 @@
 // ============================================================
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { sb, SUPABASE_URL, SUPABASE_ANON_KEY, APP_VERSION } from './supabase.js?v=0.15.30';
+import { sb, SUPABASE_URL, SUPABASE_ANON_KEY, APP_VERSION } from './supabase.js?v=0.15.31';
 
 export { APP_VERSION };
 
@@ -269,20 +269,20 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const plural = (n, one, many) => (n === 1 ? one : many);
 export function cTitle(c) {
   const a = [];
-  if (c.sets) a.push(cap(word(c.sets)) + ' ' + plural(c.sets, 'Set', 'Sets'));
+  if (c.sets) a.push(cap(word(c.sets)) + ' ' + plural(c.sets, 'Group', 'Groups'));
   if (c.runs) a.push(cap(word(c.runs)) + ' ' + plural(c.runs, 'Run', 'Runs'));
   return a.join(' + ') || 'Open hand';
 }
 export function cLong(c, r) {
   const a = [];
-  if (c.sets) a.push(word(c.sets) + ' ' + plural(c.sets, 'set', 'sets') + ' of ' + word(r.setSize));
+  if (c.sets) a.push(word(c.sets) + ' ' + plural(c.sets, 'group', 'groups') + ' of ' + word(r.setSize));
   if (c.runs) a.push(word(c.runs) + ' ' + plural(c.runs, 'run', 'runs') + ' of ' + word(r.runLen));
   return a.length ? cap(a.join(' and ')) : 'No meld required';
 }
-export function cCode(c) { return ('S'.repeat(c.sets) + 'R'.repeat(c.runs)) || '-'; }
+export function cCode(c) { return ('G'.repeat(c.sets) + 'R'.repeat(c.runs)) || '-'; }
 export function cMin(c, r) { return c.sets * r.setSize + c.runs * r.runLen; }
 export function rulesLine(r) {
-  return '<strong>Set:</strong> ' + r.setSize + ' or more of one rank. <strong>Run:</strong> ' + r.runLen +
+  return '<strong>Group:</strong> ' + r.setSize + ' or more of one rank. <strong>Run:</strong> ' + r.runLen +
     ' or more in a row, same suit. Aces play high or low, no wrapping. <strong>Buy:</strong> take the discard plus one card from the deck' +
     (r.buys ? ', ' + r.buys + ' per hand' : '') + '.';
 }
@@ -393,12 +393,12 @@ function cardHTML(c, k, n, fan, idx) {
 export function meldsHTML(c, r, extraClass) {
   let html = '', idx = 0;
   const meld = (kind, label, cards) => {
-    const aria = (kind === 'set' ? 'Example set: ' : 'Example run: ') + cards.map(cardName).join(', ');
+    const aria = (kind === 'set' ? 'Example group: ' : 'Example run: ') + cards.map(cardName).join(', ');
     const inner = cards.map((cd, k) => cardHTML(cd, k, cards.length, kind === 'set', idx++)).join('');
     return '<figure class="meld ' + kind + '" role="img" aria-label="' + esc(aria) + '"><div class="meld-cards">' + inner +
       '</div><figcaption class="meld-label">' + label + '</figcaption></figure>';
   };
-  for (let i = 0; i < c.sets; i++) html += meld('set', 'Set of ' + r.setSize, setCards(i, r.setSize));
+  for (let i = 0; i < c.sets; i++) html += meld('set', 'Group of ' + r.setSize, setCards(i, r.setSize));
   for (let j = 0; j < c.runs; j++) html += meld('run', 'Run of ' + r.runLen, runCards(j, r.runLen));
   // width of all melds in card widths (overlap .44, set fan padding .34) so landscape can size cards to one row
   const units = c.sets * (1 + (r.setSize - 1) * 0.56 + 0.34) + c.runs * (1 + (Math.min(r.runLen, 13) - 1) * 0.56);
