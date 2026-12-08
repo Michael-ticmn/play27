@@ -5,7 +5,7 @@
 // desktop page and the physical print sheet, with text taken from the
 // engine so the two never disagree. Styles: css/coyote-cards.css.
 // ============================================================
-import { CHARACTERS, ROLE_INFO } from './coyote-engine.js?v=0.15.31';
+import { CHARACTERS, ROLE_INFO } from './coyote-engine.js?v=0.15.32';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

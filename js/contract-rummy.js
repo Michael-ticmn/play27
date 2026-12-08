@@ -1,16 +1,16 @@
-import { sb, rpc, getTokenFromStorage, SUPABASE_URL, SUPABASE_ANON_KEY, dbg } from './supabase.js?v=0.15.31';
-import { initTheme } from './theme.js?v=0.15.31';
-import { createReveal, revealDuration, clock } from './score-reveal.js?v=0.15.31';
+import { sb, rpc, getTokenFromStorage, SUPABASE_URL, SUPABASE_ANON_KEY, dbg } from './supabase.js?v=0.15.32';
+import { initTheme } from './theme.js?v=0.15.32';
+import { createReveal, revealDuration, clock } from './score-reveal.js?v=0.15.32';
 
 // ── Constants ──
 const CIRCUMFERENCE = 2 * Math.PI * 20;
 const CONTRACT_DESCRIPTIONS = {
-  1: '2 Sets of 3',
-  2: '1 Set + 1 Run',
+  1: '2 Groups of 3',
+  2: '1 Group + 1 Run',
   3: '2 Runs',
-  4: '3 Sets',
-  5: '2 Sets + 1 Run',
-  6: '1 Set + 2 Runs',
+  4: '3 Groups',
+  5: '2 Groups + 1 Run',
+  6: '1 Group + 2 Runs',
   7: '3 Runs (must meld all)'
 };
 const CONTRACT_CARDS = { 1: 10, 2: 10, 3: 10, 4: 10, 5: 12, 6: 12, 7: 12 };
@@ -810,7 +810,7 @@ function renderStandings() {
 
 function renderTopBar(round) {
   const rn = round.round_number || 1;
-  const desc = CONTRACT_DESCRIPTIONS[rn] || `${round.contract_sets || 0} Sets + ${round.contract_runs || 0} Runs`;
+  const desc = CONTRACT_DESCRIPTIONS[rn] || `${round.contract_sets || 0} Groups + ${round.contract_runs || 0} Runs`;
 
   document.getElementById('contractLabel').textContent = `Round ${rn} Contract ▾`;
   document.getElementById('contractVal').textContent = desc;
@@ -971,7 +971,7 @@ function renderSeats(round) {
       cardBacks = hand.map(c => renderMiniCard(c)).join('');
     } else {
       for (let j = 0; j < Math.min(cardsInHand, 14); j++) {
-        cardBacks += '<div class="opp-card-back"><img src="assets/card-back.svg?v=0.15.31"></div>';
+        cardBacks += '<div class="opp-card-back"><img src="assets/card-back.svg?v=0.15.32"></div>';
       }
     }
 
@@ -1853,7 +1853,7 @@ window.exportRoundData = async function() {
     const lines = [];
     lines.push(`# Contract Rummy — Round ${round.round_number} of 7`);
     lines.push(`Game: ${gameState.game_code || gameId}`);
-    lines.push(`Contract: ${round.contract_sets || 0} sets of 3 + ${round.contract_runs || 0} runs of 3${round.round_number >= 7 ? " (meld every card but the final discard)" : ""}`);
+    lines.push(`Contract: ${round.contract_sets || 0} groups of 3 +${round.contract_runs || 0} runs of 3${round.round_number >= 7 ? " (meld every card but the final discard)" : ""}`);
     lines.push('');
 
     // Player roster
@@ -2015,7 +2015,7 @@ function flyCardToHand(sourceRect, cardCode, isFaceDown, isPenalty) {
 
     // Start face-down for deck draws, face-up for discard draws
     if (isFaceDown) {
-      flyEl.innerHTML = '<img src="assets/card-back.svg?v=0.15.31" style="width:100%;height:100%;border-radius:6px;">';
+      flyEl.innerHTML = '<img src="assets/card-back.svg?v=0.15.32" style="width:100%;height:100%;border-radius:6px;">';
     } else if (cardCode) {
       styleFlyCardFace(flyEl, cardCode);
     }
@@ -2358,7 +2358,7 @@ function validateSlot(slot) {
     const nonJokers = slot.cards.filter(c => !isJoker(c));
     const vals = nonJokers.map(c => cardValue(c));
     const suits = nonJokers.map(c => cardSuit(c));
-    if (new Set(vals).size > 1 && new Set(suits).size > 1) return { valid: false, msg: 'not a set or run', type };
+    if (new Set(vals).size > 1 && new Set(suits).size > 1) return { valid: false, msg: 'not a group or run', type };
     if (new Set(vals).size > 1) return { valid: false, msg: 'not in sequence', type };
     return { valid: false, msg: 'not valid', type };
   }
@@ -2378,7 +2378,7 @@ function renderStagedMelds() {
     const hasCards = slot.cards.length > 0;
     const { valid, msg, type } = hasCards ? validateSlot(slot) : { valid: false, msg: '', type: 'auto' };
     const detectedType = (type && type !== 'auto' && type !== 'invalid') ? type : slot.meld_type;
-    const label = detectedType === 'set' ? `Set ${meldNum}` : detectedType === 'run' ? `Run ${meldNum}` : `Meld ${meldNum}`;
+    const label = detectedType === 'set' ? `Group ${meldNum}` : detectedType === 'run' ? `Run ${meldNum}` : `Meld ${meldNum}`;
     const statusHtml = msg ? `<span class="status ${valid ? 'ok' : 'bad'}">${msg}</span>` : '';
     const validClass = !hasCards ? '' : (valid ? ' valid' : ' invalid');
 
@@ -2488,7 +2488,7 @@ function renderStagedMelds() {
       submitBtn.disabled = true;
     }
   } else if (allValid && filledSlots.length === stagedMelds.length && !contractMet) {
-    hint.textContent = `Need ${req.sets} set${req.sets !== 1 ? 's' : ''} and ${req.runs} run${req.runs !== 1 ? 's' : ''} — got ${detectedSets} set${detectedSets !== 1 ? 's' : ''}, ${detectedRuns} run${detectedRuns !== 1 ? 's' : ''}`;
+    hint.textContent = `Need ${req.sets} group${req.sets !== 1 ? 's' : ''} and ${req.runs} run${req.runs !== 1 ? 's' : ''} — got ${detectedSets} group${detectedSets !== 1 ? 's' : ''}, ${detectedRuns} run${detectedRuns !== 1 ? 's' : ''}`;
     hint.style.color = '#d45f5f';
     submitBtn.disabled = true;
   } else {

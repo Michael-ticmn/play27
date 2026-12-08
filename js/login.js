@@ -1,5 +1,5 @@
-import { sb, rpc, ensureProfile, getTokenFromStorage, SUPABASE_URL, SUPABASE_ANON_KEY, dbg } from './supabase.js?v=0.15.31';
-import { initTheme } from './theme.js?v=0.15.31';
+import { sb, rpc, ensureProfile, getTokenFromStorage, SUPABASE_URL, SUPABASE_ANON_KEY, dbg } from './supabase.js?v=0.15.32';
+import { initTheme } from './theme.js?v=0.15.32';
 
 // ─────────────────────────────────────────────
 // AUTH STATE
